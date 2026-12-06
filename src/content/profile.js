@@ -36,7 +36,7 @@ const PROJECTS = [...proyectosData.proyectos]
 
 const LAB_PROJECT_IDS = ['electric-lab', 'logic-forge', 'packet-forge', 'truthforge']
 
-const SOLAR_LAB = {
+export const SOLAR_LAB = {
   id: 'solar-lab',
   nombre: 'Solar Lab',
   subtitulo: 'Laboratorio de electricidad y energía solar',
@@ -333,7 +333,7 @@ export const SECTIONS = [
   },
   {
     id: 'semillas',
-    nav: 'Semillas',
+    nav: 'Contacto',
     kicker: 'Lo que sigue',
     titleLead: '¿Qué podríamos',
     titleEmphasis: 'construir?',

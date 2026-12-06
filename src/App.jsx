@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import CloudIntro from './components/CloudIntro.jsx'
-import { PROFILE, SECTIONS, TIER_META } from './content/profile.js'
+import { PROFILE, SECTIONS, SOLAR_LAB, TIER_META } from './content/profile.js'
 import { STOP_IDS } from './three/cameraJourney.js'
 import { useScrollJourney } from './useScrollJourney.js'
 import './App.css'
@@ -309,6 +309,23 @@ function FloresSection({ section, onSyncFlowerState, inView }) {
       <div ref={stageRef} className="flores-stage">
         <div data-scene="flores" className="editorial-scene editorial-flores">
           <h2 id="flores-title" className="editorial-title flores-title">{section.kicker}</h2>
+          <article className="featured-project" aria-labelledby="featured-project-title">
+            <img
+              src={`${import.meta.env.BASE_URL}projects/solar-lab.webp`}
+              alt="Circuito en paralelo con dos bombillas en el editor de Solar Lab"
+              width="700"
+              height="501"
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="featured-project-copy">
+              <h3 id="featured-project-title">{SOLAR_LAB.nombre}</h3>
+              <p>Construye circuitos y explora cómo funciona un sistema solar.</p>
+              <a className="featured-project-link" href={SOLAR_LAB.demo} target="_blank" rel="noreferrer noopener">
+                Probar demo <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </article>
           <ul className="flores-projects">
             {protagonists.map((flower, index) => (
               <li key={flower.id}>
@@ -580,6 +597,7 @@ export default function App() {
             </h1>
             <p className="lede">{PROFILE.subtitle}</p>
             <div className="hero-scroll-row">
+              <a className="btn solid" href="#flores">Ver proyectos</a>
               <a className="hero-scroll-link" href="#raices">
                 <span>Explorar el recorrido</span>
                 <span className="hero-scroll-arrow" aria-hidden="true">↓</span>
