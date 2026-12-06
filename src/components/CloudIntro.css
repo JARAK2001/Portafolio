@@ -22,7 +22,7 @@ html:has(.cloud-intro:is([data-phase='loading'], [data-phase='ready'])) {
   transition: opacity calc(var(--cloud-reveal-duration) * 0.64) ease-in-out;
 }
 
-.cloud-intro[data-phase='error'] {
+.cloud-intro:is([data-phase='error'], [data-phase='revealing-late']) {
   z-index: 1;
 }
 
@@ -84,8 +84,8 @@ html:has(.cloud-intro:is([data-phase='loading'], [data-phase='ready'])) {
   transition: opacity 600ms ease;
 }
 
-.cloud-intro[data-phase='revealing']::before,
-.cloud-intro[data-phase='revealing'] .cloud-intro__mist,
+.cloud-intro:is([data-phase='revealing'], [data-phase='revealing-late'])::before,
+.cloud-intro:is([data-phase='revealing'], [data-phase='revealing-late']) .cloud-intro__mist,
 .cloud-intro[data-phase='revealing'] .cloud-intro__status {
   opacity: 0;
 }
@@ -94,7 +94,7 @@ html:has(.cloud-intro:is([data-phase='loading'], [data-phase='ready'])) {
   animation-play-state: paused;
 }
 
-.cloud-intro[data-phase='error'] .cloud-intro__mist,
+.cloud-intro:is([data-phase='error'], [data-phase='revealing-late']) .cloud-intro__mist,
 .cloud-intro[data-calm] .cloud-intro__mist {
   animation: none;
 }

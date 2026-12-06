@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import TreeViewer from './components/TreeViewer.jsx'
 import CloudIntro from './components/CloudIntro.jsx'
 import { PROFILE, SECTIONS, TIER_META } from './content/profile.js'
 import { STOP_IDS } from './three/cameraJourney.js'
@@ -454,15 +453,36 @@ export default function App() {
     () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   )
   const [menuOpen, setMenuOpen] = useState(false)
-  const [introPhase, setIntroPhase] = useState('loading')
+  const [introPhase, setIntroPhase] = useState(() => reduceMotion || window.location.hash ? 'error' : 'loading')
+  const [TreeViewer, setTreeViewer] = useState(null)
   const introLocked = introPhase === 'loading' || introPhase === 'ready'
-  const onSceneReady = useCallback(() => setIntroPhase('ready'), [setIntroPhase])
-  const onSceneError = useCallback(() => setIntroPhase('error'), [setIntroPhase])
+  const onSceneReady = useCallback(() => {
+    setIntroPhase((phase) => {
+      if (phase === 'loading') return 'ready'
+      if (phase === 'error') return 'revealing-late'
+      return phase
+    })
+  }, [])
+  const onSceneError = useCallback(() => setIntroPhase('error'), [])
   const { journeyRef, active } = useScrollJourney(reduceMotion)
   const flowerStateRef = useRef({ activeIndex: -1, hoveredIndex: -1, stageEl: null })
+  const requestSceneFrame = useRef(null)
+  const registerSceneFrame = useCallback((requestFrame) => {
+    requestSceneFrame.current = requestFrame
+  }, [])
   const syncFlowerState = useCallback((patch) => {
     Object.assign(flowerStateRef.current, patch)
+    requestSceneFrame.current?.()
   }, [])
+
+  useEffect(() => {
+    let mounted = true
+    import('./components/TreeViewer.jsx').then(
+      ({ default: Viewer }) => { if (mounted) setTreeViewer(() => Viewer) },
+      () => { if (mounted) onSceneError() },
+    )
+    return () => { mounted = false }
+  }, [onSceneError])
 
   useEffect(() => {
     document.documentElement.classList.toggle('reduced-motion', reduceMotion)
@@ -478,14 +498,15 @@ export default function App() {
 
   return (
     <>
-      <TreeViewer
+      {TreeViewer && <TreeViewer
         journeyRef={journeyRef}
         flowerStateRef={flowerStateRef}
         calm={reduceMotion}
         onSceneReady={onSceneReady}
         onSceneError={onSceneError}
+        registerSceneFrame={registerSceneFrame}
         chromeless
-      />
+      />}
       <CloudIntro phase={introPhase} setPhase={setIntroPhase} calm={reduceMotion} />
 
       <nav className="topnav" aria-label="Navegación principal" inert={introLocked}>
@@ -572,7 +593,7 @@ export default function App() {
             key={section.id}
             section={section}
             onSyncFlowerState={syncFlowerState}
-            inView={active === section.id && (introPhase === 'revealing' || introPhase === 'complete')}
+            inView={active === section.id && ['revealing', 'revealing-late', 'complete'].includes(introPhase)}
           />
         ))}
 

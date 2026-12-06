@@ -2,14 +2,15 @@ import { useEffect } from 'react'
 import './CloudIntro.css'
 
 const REVEAL_MS = 2400
+const INTRO_WAIT_MS = 1800
 
 export default function CloudIntro({ phase, setPhase, calm }) {
   useEffect(() => {
     if (phase === 'loading') {
-      // Leave a still background if the connection stalls. A late model can still reveal.
+      // Deja la niebla detrás del contenido mientras el árbol sigue cargando.
       const timeout = setTimeout(() => {
         setPhase((current) => current === 'loading' ? 'error' : current)
-      }, 25000)
+      }, INTRO_WAIT_MS)
       return () => clearTimeout(timeout)
     }
 
@@ -20,9 +21,9 @@ export default function CloudIntro({ phase, setPhase, calm }) {
       return () => cancelAnimationFrame(frame)
     }
 
-    if (phase === 'revealing') {
+    if (phase === 'revealing' || phase === 'revealing-late') {
       const timeout = setTimeout(() => {
-        setPhase((current) => current === 'revealing' ? 'complete' : current)
+        setPhase((current) => current === phase ? 'complete' : current)
       }, calm ? 180 : REVEAL_MS + 100)
       return () => clearTimeout(timeout)
     }
@@ -40,7 +41,7 @@ export default function CloudIntro({ phase, setPhase, calm }) {
       <div className="cloud-intro__mist cloud-intro__mist--rear" aria-hidden="true" />
       <div className="cloud-intro__mist cloud-intro__mist--middle" aria-hidden="true" />
       <div className="cloud-intro__mist cloud-intro__mist--front" aria-hidden="true" />
-      {phase !== 'error' && (
+      {phase !== 'error' && phase !== 'revealing-late' && (
         <p className="cloud-intro__status" role="status">La mente no tiene límites. El tiempo sí.</p>
       )}
     </div>

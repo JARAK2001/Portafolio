@@ -5,8 +5,7 @@
  * la carpeta `investigacion/portafolio`. El script `npm run sync:content`
  * mantiene la copia local actualizada.
  *
- * Los enlaces de contacto marcados con TODO los completa el dueño antes de
- * publicar. Los campos `rutaLocal` del JSON no se muestran en el sitio.
+ * Los campos `rutaLocal` del JSON no se muestran en el sitio.
  */
 import proyectosData from './proyectos.json'
 
@@ -37,9 +36,33 @@ const PROJECTS = [...proyectosData.proyectos]
 
 const LAB_PROJECT_IDS = ['electric-lab', 'logic-forge', 'packet-forge', 'truthforge']
 
-const LAB_SUBPROJECTS = LAB_PROJECT_IDS
-  .map((id) => PROJECTS.find((project) => project.id === id))
-  .filter(Boolean)
+const SOLAR_LAB = {
+  id: 'solar-lab',
+  nombre: 'Solar Lab',
+  subtitulo: 'Laboratorio de electricidad y energía solar',
+  tier: 'alto',
+  tierLabel: TIER_META.alto.label,
+  estado: 'Demo disponible',
+  periodo: '2026',
+  rol: 'Diseño y desarrollo',
+  demo: 'https://solar-lab-psi.vercel.app/',
+  demoLabel: 'Abrir Solar Lab',
+  hasDemo: true,
+  resumen: 'Laboratorio educativo para construir circuitos, medir su comportamiento y explorar sistemas fotovoltaicos autónomos.',
+  problema: 'Los esquemas estáticos dificultan ver qué cambia al abrir un interruptor, variar una carga o conectar paneles en serie o paralelo.',
+  propuesta: 'Combinar prácticas guiadas con circuitos editables y un banco de trabajo para comparar configuraciones solares y su balance energético.',
+  destacados: [
+    'Editor de circuitos DC con cableado visual, cálculo de tensión, corriente y potencia, e historial de cambios.',
+    'Prácticas de conexión en serie y paralelo, multímetro de banco y curvas de paneles solares.',
+    'Montaje de sistemas solares en 2D y 3D con balance energético de 24 horas.',
+  ],
+  stack: ['React', 'TypeScript', 'React Flow', 'Three.js', 'Vite'],
+}
+
+const LAB_SUBPROJECTS = [
+  SOLAR_LAB,
+  ...LAB_PROJECT_IDS.map((id) => PROJECTS.find((project) => project.id === id)).filter(Boolean),
+]
 
 const guardianesBase = PROJECTS.find((project) => project.id === 'guardianes') ?? {}
 
@@ -162,16 +185,16 @@ export const PROTAGONIST_FLOWERS = [
     glowColor: '#e0aaff',
     fallbackScreen: { x: 64.5, y: 26.5 },
     nombre: 'Laboratorios Interactivos',
-    preview: 'Simuladores para experimentar con circuitos, redes y lógica.',
-    subtitulo: 'Simuladores de computación, redes, electricidad y lógica',
+    preview: 'Simuladores de energía solar, circuitos, redes y lógica.',
+    subtitulo: 'Simuladores de computación, redes, electricidad y energía solar',
     editorialHook:
-      'Cuatro simuladores donde la electricidad, la arquitectura de computadores, las redes y la lógica se aprenden viendo el sistema por dentro.',
+      'Simuladores para explorar electricidad, energía solar, arquitectura de computadores, redes y lógica.',
     coreStack: ['Three.js', 'TypeScript', 'Vitest'],
     tier: 'alto',
     tierLabel: 'Flor protagonista',
     tierShort: 'Protagonista',
     puntaje: 4.4,
-    estado: '4 laboratorios funcionales (Tridente + TruthForge)',
+    estado: '5 laboratorios interactivos',
     periodo: '2026',
     rol: 'Dominio, motores de simulación, frontend 2D/3D e IA',
     demo: null,
@@ -179,13 +202,14 @@ export const PROTAGONIST_FLOWERS = [
     hasDemo: false,
     hasRepo: false,
     resumen:
-      'Proyecto educativo con simuladores de computación, redes, electricidad y lógica donde cada concepto se aprende armando, midiendo y viendo el sistema por dentro en 2D y 3D.',
+      'Colección educativa con simuladores de computación, redes, electricidad, energía solar y lógica. Permite armar, medir y explorar sistemas en 2D y 3D.',
     problema:
       'La electricidad, la arquitectura de computadores, las redes y la lógica suelen enseñarse con diagramas estáticos y cajas negras; el estudiante memoriza fórmulas sin ver qué ocurre cuando falla un componente.',
     propuesta:
       'Construir motores de dominio puros (análisis nodal, compuertas a CPU, enrutamiento salto a salto y AST lógico) conectados a vistas 2D para construir y 3D para comprender sobre un mismo estado.',
     stack: ['React', 'Vite', 'TypeScript', 'Three.js', 'Express', 'PostgreSQL', 'Groq', 'Vitest', 'Docker'],
     destacados: [
+      'Solar Lab: circuitos DC editables, prácticas de medición y simulación de sistemas fotovoltaicos autónomos.',
       'Electric Lab: motor puro en src/domain/circuit/solve.ts con análisis nodal, Ley de Ohm, multímetro, osciloscopio, 8 lecciones y vistas 2D/3D.',
       'Logic Forge: progresión desde una señal y una compuerta hasta ALU, CPU y programa, con tutor de IA en Groq y 14 archivos de prueba.',
       'Packet Forge: simulación de redes donde cada envío mueve un paquete un salto por vez en 2D y 3D solo si el camino existe.',
@@ -316,9 +340,9 @@ export const SECTIONS = [
     intro:
       'Me interesa colaborar en productos interactivos, herramientas de aprendizaje y proyectos que acerquen la tecnología a quienes la necesitan.',
     channels: [
-      { t: 'Correo', d: 'correo@ejemplo.com', href: 'mailto:correo@ejemplo.com' }, // TODO: correo real
-      { t: 'LinkedIn', d: '/in/tu-usuario', href: '#' }, // TODO: enlace real
-      { t: 'GitHub', d: '@tu-usuario', href: '#' }, // TODO: enlace real
+      { t: 'Correo', d: 'jaider200122@gmail.com', href: 'mailto:jaider200122@gmail.com' },
+      { t: 'LinkedIn', d: 'Jaider Andrés Cifuentes', href: 'https://www.linkedin.com/in/jaider-andres-cifuentes-9b9b44240/' },
+      { t: 'GitHub', d: '@JARAK2001', href: 'https://github.com/JARAK2001' },
     ],
   },
 ]

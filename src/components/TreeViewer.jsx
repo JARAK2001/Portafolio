@@ -7,10 +7,11 @@ import { loadTreeModel } from '../three/loadTreeModel'
  * Modo fondo fijo: la cámara sigue el viaje del scroll (journeyRef),
  * con interpolación suave.
  */
-export default function TreeViewer({ journeyRef, flowerStateRef = null, calm = false, chromeless = false, onSceneReady, onSceneError }) {
+export default function TreeViewer({ journeyRef, flowerStateRef = null, calm = false, chromeless = false, onSceneReady, onSceneError, registerSceneFrame }) {
   const canvasRef = useRef(null)
   const containerRef = useRef(null)
   const calmRef = useRef(calm)
+  const requestSceneFrame = useRef(null)
   const [status, setStatus] = useState('Cargando modelo…')
   const [progress, setProgress] = useState(0)
   const [fps, setFps] = useState(0)
@@ -18,6 +19,7 @@ export default function TreeViewer({ journeyRef, flowerStateRef = null, calm = f
 
   useEffect(() => {
     calmRef.current = calm
+    requestSceneFrame?.current?.()
   }, [calm])
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function TreeViewer({ journeyRef, flowerStateRef = null, calm = f
     let disposed = false
     let sceneApi
     try {
-      sceneApi = createBaseScene(canvas, chromeless)
+      sceneApi = createBaseScene(canvas, chromeless, () => scheduleFrame())
     } catch (err) {
       queueMicrotask(() => {
         if (disposed) return
@@ -74,6 +76,13 @@ export default function TreeViewer({ journeyRef, flowerStateRef = null, calm = f
       if (disposed || contextLost || document.hidden || rafId !== null) return
       rafId = requestAnimationFrame(loop)
     }
+    requestSceneFrame.current = scheduleFrame
+    registerSceneFrame?.(scheduleFrame)
+    const onStaticScroll = () => {
+      if (calmRef.current) scheduleFrame()
+    }
+    window.addEventListener('scroll', onStaticScroll, { passive: true })
+    controls.addEventListener('change', scheduleFrame)
 
     const cancelFrame = () => {
       if (rafId !== null) {
@@ -147,7 +156,8 @@ export default function TreeViewer({ journeyRef, flowerStateRef = null, calm = f
         if (!chromeless) setStatus('Árbol cargado correctamente')
         onSceneReady?.()
       }
-      scheduleFrame()
+      if (root && !calmRef.current) scheduleFrame()
+      else last = null
     }
 
     Promise.resolve().then(() => {
@@ -184,6 +194,10 @@ export default function TreeViewer({ journeyRef, flowerStateRef = null, calm = f
 
     return () => {
       disposed = true
+      requestSceneFrame.current = null
+      registerSceneFrame?.(null)
+      controls.removeEventListener('change', scheduleFrame)
+      window.removeEventListener('scroll', onStaticScroll)
       document.removeEventListener('visibilitychange', onVisibilityChange)
       canvas.removeEventListener('webglcontextlost', onContextLost)
       canvas.removeEventListener('webglcontextrestored', onContextRestored)
@@ -198,7 +212,7 @@ export default function TreeViewer({ journeyRef, flowerStateRef = null, calm = f
         root = null
       }
     }
-  }, [journeyRef, chromeless, flowerStateRef, onSceneReady, onSceneError])
+  }, [journeyRef, chromeless, flowerStateRef, onSceneReady, onSceneError, registerSceneFrame])
 
   if (chromeless) {
     return (

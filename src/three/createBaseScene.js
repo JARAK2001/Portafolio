@@ -486,7 +486,7 @@ const VALLEY_MIST_BANKS = [
   { position: [3.8, 0.48, -4.1], size: [5.7, 0.98], crop: [0.91, -0.54], opacity: 0.19, drift: [-0.58, -0.27], speed: 0.064, phase: 2.6, lift: 0.07, response: 0.28 },
 ]
 
-function buildValleyMist() {
+function buildValleyMist(onAssetReady) {
   const count = VALLEY_MIST_BANKS.length
   const geometry = new THREE.PlaneGeometry()
   // The upper 39% of this texture window is transparent. Leave it outside the mesh.
@@ -539,6 +539,7 @@ function buildValleyMist() {
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
   material.map = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}fog/front.webp`, () => {
     mesh.visible = true
+    onAssetReady?.()
   })
   material.map.colorSpace = THREE.SRGBColorSpace
 
@@ -910,7 +911,7 @@ function buildProtagonistFlowers() {
       const isSelected = activeIndex === i
       const isDimmed = hoveredIndex >= 0 ? !isHovered : !isSelected
       const targetEmphasis = isHovered ? 1.0 : isSelected ? 0.74 : 0.19
-      node.emphasis += (targetEmphasis - node.emphasis) * 0.14
+      node.emphasis += (targetEmphasis - node.emphasis) * (time ? 0.14 : 1)
 
       const pulse = time > 0 ? Math.sin(time * 2.1 + i * 1.4) * (isDimmed ? 0.02 : 0.055) : 0
       const scale = 0.78 + node.emphasis * 0.54 + pulse
@@ -943,12 +944,12 @@ function buildProtagonistFlowers() {
     }
 
     if (lightTargetNode) {
-      accentLight.position.lerp(lightTargetNode.worldPos, 0.18)
-      accentLight.color.lerp(lightTargetNode.color, 0.22)
+      accentLight.position.lerp(lightTargetNode.worldPos, time ? 0.18 : 1)
+      accentLight.color.lerp(lightTargetNode.color, time ? 0.22 : 1)
       const targetIntensity = hoveredIndex >= 0 ? 3.8 : 2.2
-      accentLight.intensity += (targetIntensity - accentLight.intensity) * 0.16
+      accentLight.intensity += (targetIntensity - accentLight.intensity) * (time ? 0.16 : 1)
     } else {
-      accentLight.intensity *= 0.88
+      accentLight.intensity *= time ? 0.88 : 0
     }
   }
 
@@ -1031,7 +1032,7 @@ export function disposeObjectResources(rootObject) {
   }
 }
 
-export function createBaseScene(canvas, showForegroundPetals = false) {
+export function createBaseScene(canvas, showForegroundPetals = false, onAssetReady) {
   const isSmallScreen = window.matchMedia?.('(max-width: 700px)').matches ?? false
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -1064,7 +1065,7 @@ export function createBaseScene(canvas, showForegroundPetals = false) {
   const pool = buildLightPool()
   const fire = buildFireflies(isSmallScreen ? 64 : 100)
   const valleyLights = buildValleyLights(isSmallScreen ? 72 : 120)
-  const valleyMist = buildValleyMist()
+  const valleyMist = buildValleyMist(onAssetReady)
   const petals = buildPetals(isSmallScreen ? 30 : 54)
   const protagonistFlowers = buildProtagonistFlowers()
   const foregroundPetals = showForegroundPetals
@@ -1136,7 +1137,7 @@ export function createBaseScene(canvas, showForegroundPetals = false) {
   }
 
   let isDisposed = false
-  protagonistFlowers.loadGeometry(() => isDisposed).catch(() => {
+  protagonistFlowers.loadGeometry(() => isDisposed).then(onAssetReady).catch(() => {
     // Las flores de geometría local siguen visibles si el archivo no carga.
   })
 
